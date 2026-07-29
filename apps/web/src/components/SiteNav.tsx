@@ -8,6 +8,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/projects", label: "Projects", icon: FolderGit2 },
+  { href: "/contact", label: "Contact", icon: Mail },
 ];
 
 export function SiteNav() {
@@ -52,17 +53,6 @@ export function SiteNav() {
               </Link>
             );
           })}
-
-          <div className="w-px h-4 bg-border mx-1" />
-
-          {/* Contact Links */}
-          <a
-            href="mailto:sujalkashyap4803@gmail.com"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono text-muted hover:text-terminal-green hover:bg-surface transition-colors"
-          >
-            <Mail size={13} />
-            <span className="hidden sm:inline">Contact</span>
-          </a>
 
           <div className="w-px h-4 bg-border mx-1" />
 

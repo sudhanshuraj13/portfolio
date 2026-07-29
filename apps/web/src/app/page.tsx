@@ -51,7 +51,7 @@ const EXPERIENCE = {
   company: "Clinixs",
   role: "Backend & AI Engineering Intern",
   type: "Healthcare SaaS Startup",
-  period: "Jun 2025 – Present",
+  period: "Jun 2026 – Present",
   location: "Remote",
   stack: [
     "Node.js",
@@ -160,13 +160,13 @@ export default function HomePage() {
                     <Eye size={14} />
                     View Resume
                   </a>
-                  <a
-                    href="mailto:sujalkashyap4803@gmail.com"
+                  <Link
+                    href="/contact"
                     className="flex items-center gap-2 px-4 py-2.5 bg-surface border border-border rounded-lg text-primary text-sm font-mono hover:border-terminal-green/30 hover:text-terminal-green transition-colors"
                   >
                     <Mail size={14} />
                     Contact
-                  </a>
+                  </Link>
                   <a
                     href="https://github.com/sudhanshuraj13"
                     target="_blank"
