@@ -152,7 +152,7 @@ export default function HomePage() {
                 {/* CTA Buttons */}
                 <div className="flex flex-wrap items-center gap-3">
                   <a
-                    href="https://drive.google.com/drive/u/0/home"
+                    href="https://drive.google.com/file/d/1MqKMylxTMhxQjwl4PUHeOlfgeKt-Cdfj/view?usp=sharing"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 px-4 py-2.5 bg-terminal-green/10 border border-terminal-green/30 rounded-lg text-terminal-green text-sm font-mono hover:bg-terminal-green/20 transition-colors"
