@@ -81,22 +81,22 @@ export default function ContactPage() {
                 <p className="text-[10px] font-mono text-dim uppercase tracking-widest mb-0.5">
                   Email
                 </p>
-                <a
-                  href="mailto:sujalkashyap4803@gmail.com"
-                  className="text-sm font-mono text-primary hover:text-terminal-green transition-colors truncate block"
+                <button
+                  onClick={() => window.open('mailto:sujalkashyap4803@gmail.com')}
+                  className="text-sm font-mono text-primary hover:text-terminal-green transition-colors truncate block text-left"
                 >
                   sujalkashyap4803@gmail.com
-                </a>
+                </button>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <CopyButton value="sujalkashyap4803@gmail.com" />
-              <a
-                href="mailto:sujalkashyap4803@gmail.com"
+              <button
+                onClick={() => window.open('mailto:sujalkashyap4803@gmail.com')}
                 className="px-3 py-1.5 text-[10px] font-mono rounded border border-terminal-green/30 text-terminal-green bg-terminal-green/5 hover:bg-terminal-green/15 transition-colors whitespace-nowrap"
               >
                 Send email
-              </a>
+              </button>
             </div>
           </div>
 
