@@ -9,8 +9,6 @@ import {
   Phone,
   Copy,
   Check,
-  Github,
-  Linkedin,
   ArrowLeft,
   MapPin,
 } from "lucide-react";
