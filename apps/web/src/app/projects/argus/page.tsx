@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
 import { ChatBubble } from "@/components/ChatBubble";
-import { ArrowLeft, Code, Download, Play, Monitor } from "lucide-react";
+import { ArrowLeft, Code, Play } from "lucide-react";
 
 export default function ArgusPage() {
   return (
@@ -49,7 +49,7 @@ export default function ArgusPage() {
           </p>
         </div>
 
-        {/* Demo Video Placeholder */}
+        {/* Demo Video */}
         <div className="border border-border rounded-lg bg-surface overflow-hidden mb-8">
           <div className="px-4 py-2 border-b border-border bg-surface-alt flex items-center gap-2">
             <Play size={12} className="text-terminal-green" />
@@ -57,19 +57,13 @@ export default function ArgusPage() {
               Demo Recording
             </span>
           </div>
-          <div className="aspect-video bg-base flex items-center justify-center relative overflow-hidden group">
-            {/* TODO: Add your video or GIF file path below (e.g., src="/argus-demo.mp4") and uncomment the tag */}
-            {/* <video src="YOUR_VIDEO_PATH_HERE.mp4" autoPlay loop muted playsInline className="w-full h-full object-cover absolute inset-0 z-0" /> */}
-            
-            <div className="text-center space-y-3 relative z-10 pointer-events-none">
-              <Monitor size={48} className="text-dim mx-auto" />
-              <p className="text-sm font-mono text-dim">
-                Demo video will be placed here
-              </p>
-              <p className="text-[10px] font-mono text-dim/60">
-                Uncomment the &lt;video&gt; tag in code and add your file path
-              </p>
-            </div>
+          <div className="aspect-video bg-base relative overflow-hidden">
+            <video
+              src="/argus_video.mp4"
+              controls
+              playsInline
+              className="w-full h-full object-contain"
+            />
           </div>
         </div>
 
