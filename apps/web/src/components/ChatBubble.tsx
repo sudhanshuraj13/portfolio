@@ -5,7 +5,7 @@ import { MessageCircle, X, Send, Loader2 } from "lucide-react";
 import { useChatStore } from "@/store/useChatStore";
 
 export function ChatBubble() {
-  const { messages, isOpen, isLoading, toggle, addMessage, setLoading } =
+  const { messages, isOpen, isLoading, sessionId, toggle, addMessage, setLoading } =
     useChatStore();
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -29,7 +29,7 @@ export function ChatBubble() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage }),
+        body: JSON.stringify({ message: userMessage, sessionId }),
       });
 
       const data = await res.json();

@@ -11,6 +11,7 @@ interface ChatState {
   messages: ChatMessage[];
   isOpen: boolean;
   isLoading: boolean;
+  sessionId: string;
   toggle: () => void;
   open: () => void;
   close: () => void;
@@ -19,11 +20,13 @@ interface ChatState {
 }
 
 let chatCounter = 0;
+const SESSION_ID = `session-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
 export const useChatStore = create<ChatState>((set) => ({
   messages: [],
   isOpen: false,
   isLoading: false,
+  sessionId: SESSION_ID,
 
   toggle: () => set((state) => ({ isOpen: !state.isOpen })),
   open: () => set({ isOpen: true }),
