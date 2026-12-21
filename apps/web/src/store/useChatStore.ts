@@ -5,6 +5,7 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
+  source?: "profile" | "unavailable";
 }
 
 interface ChatState {

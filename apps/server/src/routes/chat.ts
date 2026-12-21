@@ -27,7 +27,7 @@ export async function chatRoutes(app: FastifyInstance) {
     if (!apiKey) return reply.code(503).send({ error: "Assistant unavailable" });
     const started = Date.now();
     try {
-      const groq = new Groq({ apiKey, timeout: 10000, maxRetries: 0 });
+      const groq = new Groq({ apiKey, timeout: 20000, maxRetries: 0 });
       const completion = await groq.chat.completions.create({
         model: "openai/gpt-oss-120b",
         messages: [
@@ -35,9 +35,9 @@ export async function chatRoutes(app: FastifyInstance) {
           ...history.map(({ role, content }) => ({ role, content })),
           { role: "user", content: message },
         ],
-        temperature: 0.3, max_tokens: 512, stream: false,
+        reasoning_effort: "low", temperature: 0.3, max_completion_tokens: 512, stream: false,
       });
-      const response = completion.choices[0]?.message.content;
+      const response = completion.choices[0]?.message.content?.trim();
       if (!response) return reply.code(502).send({ error: "No response" });
       void recordSystemLog(randomUUID(), "SUCCESS", "AI_CHAT", "COMPLETE",
         "Assistant response complete", Date.now() - started, "SUCCESS",

@@ -44,6 +44,7 @@ async function main() {
   // Health check
   app.get("/api/health", async () => ({
     status: "operational",
+    chatVersion: 2,
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
     connectedClients: connectionCount(),

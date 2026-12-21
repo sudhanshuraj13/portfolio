@@ -30,7 +30,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .menu{display:none}
 .resume:hover,.btn:hover{border-color:var(--accent);transform:translateY(-2px)}
 .hero{position:relative;background:radial-gradient(ellipse 40% 70% at 72% 46%,#29edaf0d,transparent);border-bottom:1px solid var(--edge)}
-.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,#829e9512 1px,transparent 1px),linear-gradient(to bottom,#829e9512 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(95deg,transparent 5%,#0002 35%,#000 77%,#0005)}
+.hero{--hero-grid:rgba(45,97,80,.115)}
+.dark .hero{--hero-grid:#829e9512}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--hero-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--hero-grid) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(95deg,transparent 5%,#0002 35%,#000 77%,#0005)}
 .intro{display:grid;position:relative;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(26px,4vw,54px);padding:42px 0 36px}
 .intro .socials{margin-top:20px}
 .achievements{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--edge);padding:18px 0;list-style:none}

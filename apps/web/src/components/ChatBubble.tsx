@@ -2,20 +2,28 @@
 
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
-import profile from "@/profile";
+import { profileAnswer, relatedFact, suggestions } from "./profileAnswers";
 import { useChatStore } from "@/store/useChatStore";
 
 export function ChatBubble() {
   const { messages, isOpen, isLoading, toggle, addMessage, setLoading } =
     useChatStore();
   const [input, setInput] = useState("");
+  const [slow, setSlow] = useState(false);
+  const sessionId = useRef("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isLoading, isOpen]);
+
+  useEffect(() => {
+    if (!isLoading) return;
+    const timer = setTimeout(() => setSlow(true), 4500);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,34 +32,41 @@ export function ChatBubble() {
     const userMessage = input.trim();
     setInput("");
     addMessage({ role: "user", content: userMessage });
+    const answer = profileAnswer(userMessage);
+    if (answer) {
+      addMessage({ role: "assistant", content: answer, source: "profile" });
+      return;
+    }
+
+    setSlow(false);
     setLoading(true);
-
-    const project = profile.projects.find(p => userMessage.toLowerCase().includes(p.name.split(" ")[0].toLowerCase()));
-    const fallback = project?.summary ?? (/clinixs|intern|experience/i.test(userMessage)
-      ? profile.experience.join(" ")
-      : /contact|email/i.test(userMessage) ? profile.email
-      : "Sudhanshu works on AI and backend systems with TypeScript, Python and Node.js. Explore Argus, SIH Assistant and NextGen ATS on the Projects page.");
-
+    const history = messages.filter((msg, i) =>
+      msg.source !== "unavailable" && messages[i + 1]?.source !== "unavailable"
+    ).slice(-8).map(({ role, content }) => ({ role, content }));
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
     try {
+      // Older Fastify releases use a shared default session when this is omitted.
+      sessionId.current ||= crypto.randomUUID();
       const res = await fetch("/api/chat", {
         method: "POST",
-        signal: AbortSignal.timeout(12000),
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage, history: messages.slice(-8) }),
+        body: JSON.stringify({ message: userMessage, history, sessionId: sessionId.current }),
       });
-
       if (!res.ok) throw new Error();
       const data = await res.json();
-      addMessage({
-        role: "assistant",
-        content: data.response || "I couldn't process that. Please try again.",
-      });
+      if (typeof data.response !== "string" || !data.response.trim()) throw new Error();
+      addMessage({ role: "assistant", content: data.response.trim() });
     } catch {
       addMessage({
         role: "assistant",
-        content: "Offline profile • " + fallback,
+        source: "unavailable",
+        content: (controller.signal.aborted ? "The AI reply timed out." : "AI replies are temporarily unavailable.") +
+          "\n" + relatedFact(userMessage),
       });
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   };
@@ -89,14 +104,10 @@ export function ChatBubble() {
               <div className="text-center py-8 space-y-2">
                 <div className="text-2xl">👨‍💻</div>
                 <p className="text-sm text-muted">
-                  Ask about Sudhanshu’s projects or experience. AI replies use Groq. Please leave out private details.
+                  Quick answers come from Sudhanshu’s profile. Other questions use Groq AI. Please leave out private details.
                 </p>
                 <div className="flex flex-wrap gap-1.5 justify-center pt-2">
-                  {[
-                    "What are his core skills?",
-                    "Tell me about ARGUS",
-                    "What did he build at Clinixs?",
-                  ].map((q) => (
+                  {suggestions.map((q) => (
                     <button
                       key={q}
                       onClick={() => {
@@ -111,27 +122,32 @@ export function ChatBubble() {
               </div>
             )}
 
-            {messages.map((msg) => (
+            {messages.map((msg, i) => (
               <div
                 key={msg.id}
                 className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"
                   }`}
               >
                 <div
-                  className={`max-w-[85%] break-words px-3 py-2 rounded-lg text-sm leading-relaxed ${msg.role === "user"
+                  className={`max-w-[85%] whitespace-pre-line break-words px-3 py-2 rounded-lg text-sm leading-relaxed ${msg.role === "user"
                       ? "bg-terminal-green/15 text-terminal-green border border-terminal-green/20"
                       : "bg-surface-alt text-primary border border-border"
                     }`}
                 >
+                  {msg.source === "profile" && <span className="block text-xs text-terminal-green">From the portfolio</span>}
                   {msg.content}
+                  {msg.source === "unavailable" && i === messages.length - 1 &&
+                    <button type="button" className="block mt-2 text-terminal-green underline"
+                      onClick={() => setInput(messages[i - 1].content)}>Edit and retry</button>}
                 </div>
               </div>
             ))}
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="bg-surface-alt border border-border px-3 py-2 rounded-lg">
+                <div role="status" className="flex items-center gap-2 bg-surface-alt border border-border px-3 py-2 rounded-lg text-xs">
                   <Loader2 size={14} className="animate-spin text-amber" />
+                  {slow ? "Still waiting for the AI response…" : "Preparing a reply…"}
                 </div>
               </div>
             )}
@@ -162,6 +178,8 @@ export function ChatBubble() {
 
       {/* Floating Bubble */}
       <button
+        aria-label={isOpen ? "Hide chat" : "Ask about my work"}
+        aria-expanded={isOpen}
         onClick={toggle}
         className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-3 bg-surface border border-terminal-green/30 rounded-full shadow-lg shadow-black/30 hover:border-terminal-green/60 hover:shadow-terminal-green/10 transition-all group"
       >
