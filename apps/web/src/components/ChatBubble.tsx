@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
-import { profileAnswer, relatedFact, suggestions } from "./profileAnswers";
+import profile from "@/profile";
+import { profileAnswer, relevantFacts, suggestions } from "./profileAnswers";
 import { useChatStore } from "@/store/useChatStore";
 
 export function ChatBubble() {
@@ -43,6 +44,9 @@ export function ChatBubble() {
     const history = messages.filter((msg, i) =>
       msg.source !== "unavailable" && messages[i + 1]?.source !== "unavailable"
     ).slice(-8).map(({ role, content }) => ({ role, content }));
+    const facts = relevantFacts(userMessage, history.at(-1)?.content);
+    const grounded = "Current portfolio facts:\n" + facts + "\nQuestion: " + userMessage;
+    const message = facts && grounded.length <= 1500 ? grounded : userMessage;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
     try {
@@ -52,7 +56,7 @@ export function ChatBubble() {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage, history, sessionId: sessionId.current }),
+        body: JSON.stringify({ message, history, sessionId: sessionId.current }),
       });
       if (!res.ok) throw new Error();
       const data = await res.json();
@@ -63,7 +67,7 @@ export function ChatBubble() {
         role: "assistant",
         source: "unavailable",
         content: (controller.signal.aborted ? "The AI reply timed out." : "AI replies are temporarily unavailable.") +
-          "\n" + relatedFact(userMessage),
+          "\n" + (facts || "You can also reach Sudhanshu at " + profile.email + "."),
       });
     } finally {
       clearTimeout(timeout);
