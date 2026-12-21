@@ -1,4 +1,4 @@
-import type { WebSocket } from "ws";
+import { deliver } from "./delivery.js";
 
 export type LogLevel = "INFO" | "WARN" | "ERROR" | "SUCCESS" | "SYSTEM";
 
@@ -9,33 +9,6 @@ export interface LogEntry {
   message: string;
 }
 
-/** Set of all connected WebSocket clients */
-export const clients = new Set<WebSocket>();
-
-/** Broadcast a structured log entry to all connected clients */
-export function broadcast(entry: LogEntry): void {
-  const payload = JSON.stringify(entry);
-  for (const ws of clients) {
-    if (ws.readyState === 1) {
-      ws.send(payload);
-    }
-  }
-}
-
-/** Broadcast a final execution artifact to all connected clients */
-export function broadcastArtifact(trace_id: string, payload: any): void {
-  const message = JSON.stringify({
-    type: "ARTIFACT",
-    trace_id,
-    payload
-  });
-  for (const ws of clients) {
-    if (ws.readyState === 1) {
-      ws.send(message);
-    }
-  }
-}
-
 /** Convenience: broadcast + await a delay for realistic streaming */
 export async function streamLog(
   level: LogLevel,
@@ -43,7 +16,7 @@ export async function streamLog(
   message: string,
   delayMs = 150
 ): Promise<void> {
-  broadcast({
+  deliver({
     timestamp: new Date().toISOString(),
     level,
     source,

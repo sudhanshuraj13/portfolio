@@ -16,6 +16,8 @@ export type ModuleId = "argus" | "llm-gateway" | "rag-sandbox" | "graph-validato
 interface LogState {
   logs: LogEntry[];
   activeModule: ModuleId;
+  channel: string | null;
+  setChannel: (channel: string | null) => void;
   wsConnected: boolean;
   artifacts: Record<string, any>;
   addArtifact: (trace_id: string, payload: any) => void;
@@ -30,6 +32,8 @@ let logCounter = 0;
 export const useLogStore = create<LogState>((set) => ({
   logs: [],
   activeModule: "argus",
+  channel: null,
+  setChannel: (channel) => set({ channel }),
   wsConnected: false,
   artifacts: {},
 

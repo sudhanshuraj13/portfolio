@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { executionQueue } from "../workers/queue.js";
 
@@ -9,9 +10,10 @@ export async function llmGatewayRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "Prompt is required" });
     }
 
-    const trace_id = `SR-GATEWAY-${Math.floor(1000 + Math.random() * 9000)}`;
+    const trace_id = `SR-GATEWAY-${randomUUID()}`;
 
     await executionQueue.add("gateway-job", {
+      channel: request.headers["x-console-channel"],
       type: "LLM_GATEWAY",
       trace_id,
       payload: { prompt }

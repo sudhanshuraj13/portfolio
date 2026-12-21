@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
-import { clients } from "./broadcast.js";
+import { connect, connectionCount } from "./delivery.js";
 import { argusRoutes } from "./routes/argus.js";
 import { llmGatewayRoutes } from "./routes/llm-gateway.js";
 import { ragSandboxRoutes } from "./routes/rag-sandbox.js";
@@ -31,31 +31,7 @@ async function main() {
   // WebSocket support
   await app.register(websocket);
 
-  // Global WebSocket endpoint for log streaming
-  app.get("/ws", { websocket: true }, (socket, _req) => {
-    clients.add(socket);
-    console.log(`[WS] Client connected. Total: ${clients.size}`);
-
-    socket.on("close", () => {
-      clients.delete(socket);
-      console.log(`[WS] Client disconnected. Total: ${clients.size}`);
-    });
-
-    socket.on("error", (err) => {
-      console.error("[WS] Socket error:", err.message);
-      clients.delete(socket);
-    });
-
-    // Send initial connection confirmation
-    socket.send(
-      JSON.stringify({
-        timestamp: new Date().toISOString(),
-        level: "SYSTEM",
-        source: "CORE",
-        message: "WebSocket connection established. Portfolio backend connected.",
-      })
-    );
-  });
+  app.get("/ws", { websocket: true }, connect);
 
   // Register route modules
   await app.register(argusRoutes, { prefix: "/api/argus" });
@@ -70,7 +46,7 @@ async function main() {
     status: "operational",
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
-    connectedClients: clients.size,
+    connectedClients: connectionCount(),
   }));
 
   await app.listen({ port: PORT, host: "0.0.0.0" });

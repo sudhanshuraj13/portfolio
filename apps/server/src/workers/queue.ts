@@ -1,3 +1,4 @@
+import { deliver, withChannel } from "../delivery.js";
 import { Queue, Worker, Job } from "bullmq";
 import Redis from "ioredis";
 import { argusWorkerLogic } from "./microservices/argusWorker.js";
@@ -15,11 +16,11 @@ const connection = new Redis(process.env.REDIS_URL || "redis://localhost:6379", 
   maxRetriesPerRequest: null
 });
 
-export const executionQueue = new Queue("ai-execution-queue", { connection: connection as any });
+export const executionQueue = new Queue("ai-execution-queue", { connection: connection as any, defaultJobOptions: { removeOnComplete: true, removeOnFail: true } });
 
 export const executionWorker = new Worker(
   "ai-execution-queue",
-  async (job: Job) => {
+  async (job: Job) => withChannel(job.data.channel, async () => {
     const { type, trace_id, payload } = job.data;
     
     switch (type) {
@@ -37,16 +38,16 @@ export const executionWorker = new Worker(
       default:
         throw new Error(`Unknown job type: ${type}`);
     }
-  },
+  }),
   { connection: connection as any }
 );
 
-import { broadcastArtifact } from "../broadcast.js";
+
 
 executionWorker.on("completed", (job, result) => {
   console.log(`[QUEUE] Job ${job.id} (Trace: ${job.data.trace_id}) completed successfully.`);
   if (job.data.trace_id && result) {
-    broadcastArtifact(job.data.trace_id, result);
+    withChannel(job.data.channel, () => deliver({ type: "ARTIFACT", trace_id: job.data.trace_id, payload: result }));
   }
 });
 

@@ -26,6 +26,7 @@ export function useWebSocket() {
   const addArtifact = useLogStore((s) => s.addArtifact);
   const setWsConnected = useLogStore((s) => s.setWsConnected);
 
+  const active = useRef(false);
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
@@ -41,7 +42,10 @@ export function useWebSocket() {
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          if (data.type === "ARTIFACT" && data.trace_id) {
+          if (wsRef.current !== ws) return;
+          if (data.type === "CONNECTED") {
+            useLogStore.getState().setChannel(data.channel);
+          } else if (data.type === "ARTIFACT" && data.trace_id) {
             addArtifact(data.trace_id, data.payload);
           } else if (data.timestamp && data.level && data.source && data.message) {
             addLog(data);
@@ -52,6 +56,8 @@ export function useWebSocket() {
       };
 
       ws.onclose = () => {
+        if (wsRef.current !== ws || !active.current) return;
+        useLogStore.getState().setChannel(null);
         setWsConnected(false);
         wsRef.current = null;
 
@@ -75,14 +81,19 @@ export function useWebSocket() {
   }, [addLog, setWsConnected]);
 
   useEffect(() => {
+    active.current = true;
     connect();
 
     return () => {
+      active.current = false;
+      useLogStore.getState().setChannel(null);
+      setWsConnected(false);
       if (reconnectTimerRef.current) {
         clearTimeout(reconnectTimerRef.current);
       }
       if (wsRef.current) {
         wsRef.current.close();
+        wsRef.current = null;
       }
     };
   }, [connect]);

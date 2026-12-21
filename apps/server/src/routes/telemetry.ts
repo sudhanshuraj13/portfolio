@@ -34,7 +34,7 @@ export async function telemetryRoutes(app: FastifyInstance) {
       chatLogs.forEach(l => {
         if (l.metadata) {
           try {
-            const meta = JSON.parse(l.metadata.toString());
+            const meta = typeof l.metadata === "string" ? JSON.parse(l.metadata) : l.metadata;
             if (meta.tokens_used) totalTokens += meta.tokens_used;
           } catch (e) {}
         }
@@ -51,7 +51,7 @@ export async function telemetryRoutes(app: FastifyInstance) {
         estimated_llm_cost_usd: estimatedCost
       });
     } catch (err: any) {
-      return reply.status(500).send({ error: "Failed to fetch telemetry", details: err.message });
+      return reply.status(500).send({ error: "Failed to fetch telemetry" });
     }
   });
 }

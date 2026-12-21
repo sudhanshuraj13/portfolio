@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { executionQueue } from "../workers/queue.js";
 
@@ -9,9 +10,10 @@ export async function argusRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "Command is required" });
     }
 
-    const trace_id = `SR-ARGUS-${Math.floor(1000 + Math.random() * 9000)}`;
+    const trace_id = `SR-ARGUS-${randomUUID()}`;
 
     await executionQueue.add("argus-job", {
+      channel: request.headers["x-console-channel"],
       type: "ARGUS",
       trace_id,
       payload: { command }
@@ -25,16 +27,12 @@ export async function argusRoutes(app: FastifyInstance) {
   });
 
   app.post("/approve", async (request, reply) => {
-    const { command, trace_id } = request.body as { command: string, trace_id: string };
-
-    if (!trace_id) {
-      return reply.status(400).send({ error: "Trace ID is required" });
-    }
-
+    const trace_id = `SR-ARGUS-${randomUUID()}`;
     await executionQueue.add("argus-job", {
+      channel: request.headers["x-console-channel"],
       type: "ARGUS_APPROVE",
       trace_id,
-      payload: { command }
+      payload: {}
     });
 
     return reply.send({

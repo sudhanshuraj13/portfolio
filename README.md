@@ -1,52 +1,18 @@
-# Sudhanshu Raj — AI & Backend Engineer Portfolio
+# Sudhanshu Raj | AI & Backend Engineer
 
-Personal portfolio website showcasing AI engineering and backend development projects.
+[Portfolio](https://sudhanshuraj.vercel.app/) · [Projects](https://sudhanshuraj.vercel.app/projects)
 
-Built with a **terminal/system-monitor aesthetic** — dark theme, monospace accents, live WebSocket trace panels — to reflect the kind of systems I build.
+The site features an Argus voice automation case study, an SIH search demo and a NextGen ATS walkthrough. Edu-filter and HR Workflow Designer also have interactive examples.
 
-## Projects
+## Local development
 
-### SIH RAG Assistant
-A RAG chatbot for the Smart India Hackathon knowledge base. Hybrid retrieval combines regex-based exact problem-ID matching with Vectra vector search (MiniLM-L6-v2 embeddings). Groq Llama 3.3 70B inference with real-time token streaming via Vercel AI SDK v6.
+Use Node.js 22.12+ and pnpm. Run `pnpm install`, then `pnpm dev:web` for the standalone site on port 3000. Run `pnpm build` to compile both apps. Next.js fetches Inter and JetBrains Mono during compilation.
 
-**Stack:** Next.js 16, TypeScript, AI SDK v6, Groq, Vectra, Xenova Transformers
-**Repo:** [sudhanshuraj13/sih_chat](https://github.com/sudhanshuraj13/sih_chat) · [Live Demo](https://sihchatbot-kappa.vercel.app/)
+The frontend works without credentials. The project pages use local examples. Consoles can also dispatch jobs to Fastify on port 4000. Run `pnpm dev:server` with the Redis and Prisma database settings in the root .env. Set GROQ_API_KEY for chat. For separate deployments configure NEXT_PUBLIC_API_URL and NEXT_PUBLIC_WS_URL in the web build. Deploy the server and web together. Use a single Fastify instance with its embedded BullMQ worker because socket routing is process-local.
 
-### A.R.G.U.S.
-Voice-first AI browser automation agent. LangGraph-orchestrated pipeline converts voice commands into typed automation actions via a custom DOM runtime injected through Chrome extension content scripts.
+## Maintenance
 
-**Stack:** TypeScript, React 18, Plasmo (MV3), LangGraph, AgentQL
-**Repo:** [sudhanshuraj13/A.R.G.U.S](https://github.com/sudhanshuraj13/A.R.G.U.S)
-
-### Edu-filter
-Chrome extension that classifies YouTube video titles as educational or distracting via multi-provider LLM support (OpenAI, Groq, Mistral), showing/hiding videos in real time.
-
-**Stack:** Chrome Extension (Manifest V3), DOM Parsing, Multi-Provider LLM
-**Repo:** [sudhanshuraj13/Edu-filter](https://github.com/sudhanshuraj13/Edu-filter)
-
-### HR Workflow Designer
-Graph-based validation and simulation engine for organizational workflows — cycle detection, missing-link checks, and Start/End placement rules with a React Flow canvas.
-
-**Stack:** Next.js 15, React 19, TypeScript, React Flow
-**Repo:** [sudhanshuraj13/hr-workflow-designer](https://github.com/sudhanshuraj13/hr-workflow-designer) · [Live Demo](https://hr-workflow-designer-production.up.railway.app/)
-
-## Portfolio Site Tech Stack
-
-- **Frontend:** Next.js 16 (App Router), Tailwind CSS v4, Zustand
-- **Backend:** Node.js, Fastify, TypeScript
-- **Database & ORM:** PostgreSQL (via Supabase) & Prisma
-- **Message Queue:** Redis (via Upstash) & BullMQ
-- **Real-Time:** `@fastify/websocket`
-- **AI Chat:** Google Gemini (`@google/genai`)
-
-## Structure
-
-```
-apps/
-  web/     → Next.js frontend (portfolio pages + interactive console demos)
-  server/  → Fastify backend (WebSocket log streaming, job queue, AI chat)
-```
-
----
-
-*Designed and engineered by [Sudhanshu Raj](https://github.com/sudhanshuraj13).*
+- Edit apps/server/src/profile.json for the shared contact, experience and project data. Build from the monorepo root with both apps available.
+- Replace apps/web/public/Sudhanshu-Raj-Resume.pdf to refresh the résumé.
+- The assistant uses Groq when available and a local profile summary otherwise. Chat history lives in the current tab. Only aggregate usage metrics are stored for chat.
+- Run `node --test apps/server/test/portfolio.test.mjs` after compiling the server to test isolated delivery and search.

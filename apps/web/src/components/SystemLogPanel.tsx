@@ -62,7 +62,7 @@ export function SystemLogPanel() {
   const fetchTelemetry = async () => {
     setIsLoadingTelemetry(true);
     try {
-      const res = await fetch("/api/telemetry");
+      const res = await fetch("/api/telemetry", { signal: AbortSignal.timeout(4000) });
       const data = await res.json();
       if (data.status === "OK") {
         setTelemetry(data);
@@ -236,11 +236,11 @@ export function SystemLogPanel() {
                 <span className="text-2xl font-mono text-terminal-green">{telemetry.p99_latency_ms} <span className="text-xs text-dim">ms</span></span>
               </div>
               <div className="border border-border rounded p-4 bg-surface flex flex-col gap-1">
-                <span className="text-[10px] uppercase font-mono text-dim tracking-wider">Success Rate</span>
+                <span className="text-[10px] uppercase font-mono text-dim tracking-wider">Successful log entries</span>
                 <span className="text-2xl font-mono text-info">{telemetry.success_rate.toFixed(1)}<span className="text-xs text-dim">%</span></span>
               </div>
               <div className="border border-border rounded p-4 bg-surface flex flex-col gap-1">
-                <span className="text-[10px] uppercase font-mono text-dim tracking-wider">Total Executions</span>
+                <span className="text-[10px] uppercase font-mono text-dim tracking-wider">Log entries</span>
                 <span className="text-2xl font-mono text-primary">{telemetry.total_logs} <span className="text-xs text-dim">traces</span></span>
               </div>
               <div className="border border-border rounded p-4 bg-surface flex flex-col gap-1">

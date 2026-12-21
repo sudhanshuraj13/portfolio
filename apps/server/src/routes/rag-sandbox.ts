@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { executionQueue } from "../workers/queue.js";
 
@@ -9,9 +10,10 @@ export async function ragSandboxRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "Query is required" });
     }
 
-    const trace_id = `SR-RAG-${Math.floor(1000 + Math.random() * 9000)}`;
+    const trace_id = `SR-RAG-${randomUUID()}`;
 
     await executionQueue.add("rag-job", {
+      channel: request.headers["x-console-channel"],
       type: "RAG_SANDBOX",
       trace_id,
       payload: { query }

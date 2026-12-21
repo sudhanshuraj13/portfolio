@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { executionQueue } from "../workers/queue.js";
 
@@ -36,9 +37,15 @@ export async function graphValidatorRoutes(app: FastifyInstance) {
     };
 
     const graph = useBroken ? CYCLIC_DAG : adjacencyList || VALID_DAG;
-    const trace_id = `SR-GRAPH-${Math.floor(1000 + Math.random() * 9000)}`;
+    const entries = Object.entries(graph);
+    if (!entries.length || entries.length > 30 || entries.some(([node, edges]) =>
+      !node || node.length > 50 || !Array.isArray(edges) || edges.length > 12 ||
+      edges.some(edge => typeof edge !== "string" || !Object.hasOwn(graph, edge))
+    )) return reply.code(400).send({ error: "Invalid graph" });
+    const trace_id = `SR-GRAPH-${randomUUID()}`;
 
     await executionQueue.add("graph-job", {
+      channel: request.headers["x-console-channel"],
       type: "GRAPH_VALIDATOR",
       trace_id,
       payload: { adjacencyList: graph, useBroken }

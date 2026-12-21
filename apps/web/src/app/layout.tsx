@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import profile from "@/profile";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
+import "./portfolio.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -14,9 +16,10 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sudhanshu Raj | AI & Backend Engineer",
+  metadataBase: new URL("https://sudhanshuraj.vercel.app"),
+  title: { default: `${profile.name} | ${profile.role}`, template: `%s | ${profile.name}` },
   description:
-    "AI and Backend Engineer specializing in RAG pipelines, LangGraph multi-agent orchestration, and production backend systems in TypeScript, Node.js, and Python.",
+    "Explore Sudhanshu Raj’s voice automation, retrieval and backend projects, from Argus assistive glasses to healthcare software at Clinixs.",
   keywords: [
     "AI Engineer",
     "Backend Engineer",
@@ -29,8 +32,8 @@ export const metadata: Metadata = {
     "Portfolio",
   ],
   icons: {
-    icon: "/web_icon.png",
-    apple: "/web_icon.png",
+    icon: "/sr-transparent.png",
+    apple: "/sr-transparent.png",
   },
 };
 
@@ -47,7 +50,15 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="w-full font-sans bg-base text-primary">
+        <audio id="portfolio-music" src="/blue-hour.mp3" preload="auto" loop />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <div className="logo-intro" aria-hidden="true">
+            <div className="wrap">
+              <div className="brand">
+                <img src="/sr-transparent.png" alt="" width="1610" height="977" fetchPriority="high"/>
+              </div>
+            </div>
+          </div>
           {children}
         </ThemeProvider>
       </body>

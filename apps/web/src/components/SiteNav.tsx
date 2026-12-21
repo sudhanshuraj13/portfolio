@@ -1,88 +1,148 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Terminal, FolderGit2, Home, Mail } from "lucide-react";
+import { ArrowUpRight, Menu, Volume2, VolumeX, X } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import profile from "@/profile";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/projects", label: "Projects", icon: FolderGit2 },
-  { href: "/contact", label: "Contact", icon: Mail },
-];
+const links = [["Home","/"],["Projects","/projects"],["About","/#about"],["Contact","/contact"]];
+
+const defaultVolume = 36;
+
+// Start alongside the server-rendered logo, before the navigation hydrates.
+const introMusic = `(() => {
+  const audio = document.getElementById("portfolio-music");
+  const reveal = document.querySelector(".logo-intro")?.getAnimations()
+    .find(animation => animation.animationName === "reveal-site");
+  if (!audio || !reveal || audio.dataset.disabled || !audio.paused) return;
+  const end = reveal.effect.getComputedTiming().endTime;
+  audio.volume = 0;
+  audio.addEventListener("playing", () => {
+    const start = reveal.currentTime || 0;
+    const startedAt = performance.now();
+    function fade() {
+      if (audio.dataset.level || audio.dataset.disabled) return;
+      // A blocked autoplay can unlock after the reveal has finished.
+      const progress = start < end
+        ? ((reveal.currentTime ?? end) - start) / (end - start)
+        : (performance.now() - startedAt) / 900;
+      const t = Math.max(0, Math.min(1, progress));
+      audio.volume = ${defaultVolume} / 100 * t * t * (3 - 2 * t);
+      if (t < 1) requestAnimationFrame(fade);
+    }
+    fade();
+  }, { once: true });
+  audio.play().catch(() => {});
+})();`;
+
+// The player persists across routes, so its fade can outlive a navigation bar.
+const fades = new WeakMap<HTMLAudioElement, number>();
+
+function changeVolume(audio: HTMLAudioElement, target: number, smooth: boolean) {
+  const pending = fades.get(audio);
+  if (pending !== undefined) cancelAnimationFrame(pending);
+  const from = audio.paused ? 0 : audio.volume;
+  const started = performance.now();
+  const duration = 550;
+
+  function step() {
+    const t = smooth ? Math.min(1, (performance.now() - started) / duration) : 1;
+    if (t < 1) {
+      audio.volume = from + (target - from) * t * t * (3 - 2 * t);
+      fades.set(audio, requestAnimationFrame(step));
+    } else {
+      fades.delete(audio);
+      audio.volume = target;
+      if (target === 0) audio.pause();
+    }
+  }
+  step();
+}
+
+function MusicToggle() {
+  const [playing, setPlaying] = useState(false);
+  const [volume, setVolume] = useState(defaultVolume);
+
+  useEffect(() => {
+    const audio = document.querySelector<HTMLAudioElement>("#portfolio-music")!;
+    const level = Number(audio.dataset.level ?? defaultVolume);
+    setVolume(level);
+    if (audio.volume === 1 && audio.paused) audio.volume = level / 100;
+    const sync = () => setPlaying(!audio.paused && !audio.dataset.disabled);
+    const start = (event?: Event) => {
+      if (!audio.paused || audio.dataset.disabled || document.querySelector(".postcard dialog[open]")) return;
+      if (event?.target instanceof Element && event.target.closest(".music-control")) return;
+      if (event instanceof KeyboardEvent && (event.repeat || event.ctrlKey || event.metaKey || event.altKey)) return;
+      audio.play().catch(sync);
+    };
+    sync();
+    audio.addEventListener("play", sync);
+    audio.addEventListener("pause", sync);
+    // Browsers may require a user gesture before allowing audible playback.
+    start();
+    document.addEventListener("click", start, true);
+    document.addEventListener("keydown", start, true);
+    return () => {
+      document.removeEventListener("click", start, true);
+      document.removeEventListener("keydown", start, true);
+      audio.removeEventListener("play", sync);
+      audio.removeEventListener("pause", sync);
+      if (!document.querySelector(".nav-actions")) audio.pause();
+    };
+  }, []);
+
+  function setMusic(level: number, smooth: boolean) {
+    const audio = document.querySelector<HTMLAudioElement>("#portfolio-music")!;
+    // Store the last audible setting separately from the instantaneous gain.
+    audio.dataset.level = String(level || volume);
+    setPlaying(level > 0);
+    changeVolume(audio, level / 100, smooth);
+    if (level > 0) {
+      setVolume(level);
+      delete audio.dataset.disabled;
+      if (audio.paused) audio.play().catch(() => setPlaying(!audio.paused && !audio.dataset.disabled));
+    } else {
+      audio.dataset.disabled = "true";
+    }
+  }
+
+  return <div className="music-control">
+    <button type="button" className="music-toggle" onClick={() => setMusic(playing ? 0 : volume, true)}
+      onPointerDown={e => { if (e.pointerType === "touch") e.currentTarget.focus(); }}
+      aria-label="Background music" aria-pressed={playing}>
+      {playing ? <Volume2/> : <VolumeX/>}
+    </button>
+    <div className="volume-panel">
+      <label>
+        <span>Music volume</span><span>{playing ? volume : 0}%</span>
+        <input type="range" min="0" max="100" aria-label="Music volume"
+          value={playing ? volume : 0} onChange={e => setMusic(e.currentTarget.valueAsNumber, false)}/>
+      </label>
+    </div>
+  </div>;
+}
 
 export function SiteNav() {
-  const pathname = usePathname();
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface-alt/80 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-        {/* Logo / Name */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-2 h-2 rounded-full bg-terminal-green shadow-[0_0_6px_rgba(34,197,94,0.5)]" />
-          <span className="text-sm font-semibold text-primary tracking-tight group-hover:text-terminal-green transition-colors">
-            SUDHANSHU RAJ
-          </span>
-          <span className="hidden sm:inline text-dim text-xs font-mono">|</span>
-          <span className="hidden sm:inline text-muted text-xs font-mono uppercase tracking-wider">
-            AI & Backend Engineer
-          </span>
-        </Link>
-
-        {/* Navigation Links */}
-        <nav className="flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-            const Icon = item.icon;
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors ${
-                  isActive
-                    ? "text-terminal-green bg-terminal-green/8"
-                    : "text-muted hover:text-primary hover:bg-surface"
-                }`}
-              >
-                <Icon size={13} />
-                {item.label}
-              </Link>
-            );
-          })}
-
-          <div className="w-px h-4 bg-border mx-1" />
-
-          <ThemeToggle />
-
-          <a
-            href="https://github.com/sudhanshuraj13"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-dim hover:text-terminal-green transition-colors"
-            title="GitHub"
-          >
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-          </a>
-
-          <a
-            href="https://www.linkedin.com/in/sudhanshu-raj-21a638250"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-dim hover:text-terminal-green transition-colors"
-            title="LinkedIn"
-          >
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-            </svg>
-          </a>
-        </nav>
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  return <header className="topbar" onKeyDown={e => { if(e.key === "Escape") setOpen(false); }}>
+    <script dangerouslySetInnerHTML={{ __html: introMusic }}/>
+    <div className="wrap navigation">
+      <Link className="brand" href="/" onClick={()=>setOpen(false)}>
+        <img src="/sr-transparent.png" alt="Sudhanshu Raj" width="1610" height="977"/>
+      </Link>
+      <nav id="main-links" aria-label="Main" className={open ? "expanded" : ""}>
+        {links.map(([label, href]) => <Link key={href} href={href} onClick={()=>setOpen(false)}
+          aria-current={path===href || href==="/projects" && path.startsWith("/projects/") ? "page" : undefined}>{label}</Link>)}
+      </nav>
+      <div className="nav-actions">
+        <MusicToggle/>
+        <ThemeToggle/>
+        <a href={profile.resume} target="_blank" rel="noopener" className="resume">Résumé <ArrowUpRight size={16}/></a>
+        <button aria-controls="main-links" aria-expanded={open} aria-label="Toggle navigation" className="menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       </div>
-    </header>
-  );
+    </div>
+  </header>;
 }

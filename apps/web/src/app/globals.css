@@ -29,8 +29,8 @@
   --color-border-light-value: #e0e0dc;
   --color-primary-value: #141414;
   --color-muted-value: #5c5c58;
-  --color-dim-value: #8b8b88;
-  --color-terminal-green-value: #0d8a4f;
+  --color-dim-value: #585e5b;
+  --color-terminal-green-value: #006843;
   --color-terminal-green-dim-value: #0a6b3d;
   --color-amber-value: #d97706;
   --color-amber-dim-value: #b45309;
@@ -42,15 +42,15 @@
 
 .dark {
   /* Dark mode */
-  --color-base-value: #0a0a0a;
-  --color-surface-value: #111111;
-  --color-surface-alt-value: #1a1a1a;
-  --color-border-value: #222222;
+  --color-base-value: #090e0e;
+  --color-surface-value: #101717;
+  --color-surface-alt-value: #141d1c;
+  --color-border-value: #273331;
   --color-border-light-value: #3f3f46;
-  --color-primary-value: #ffffff;
-  --color-muted-value: #a0a0a0;
-  --color-dim-value: #71717a;
-  --color-terminal-green-value: #00ff88;
+  --color-primary-value: #f4f8f7;
+  --color-muted-value: #afbcba;
+  --color-dim-value: #98a4a1;
+  --color-terminal-green-value: #56eab0;
   --color-terminal-green-dim-value: #00cc66;
   --color-amber-value: #f59e0b;
   --color-amber-dim-value: #d97706;

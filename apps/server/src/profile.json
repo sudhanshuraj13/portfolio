@@ -1,0 +1,124 @@
+{
+  "name": "Sudhanshu Raj",
+  "role": "AI & Backend Engineer",
+  "location": "Patiala, India",
+  "github": "https://github.com/sudhanshuraj13",
+  "linkedin": "https://www.linkedin.com/in/sudhanshu-raj-13j2004",
+  "email": "sujalkashyap4803@gmail.com",
+  "phone": "+91 91554 48358",
+  "resume": "/Sudhanshu-Raj-Resume.pdf",
+  "education": "B.E. in Computer Engineering at Thapar Institute of Engineering & Technology, expected June 2027. Computer Science diploma from Ambedkar DSEU, 2024.",
+  "company": "Clinixs",
+  "position": "AI Intern",
+  "period": "Jun – Aug 2026",
+  "experience": [
+    "Built Meera, a support assistant that uses LLM function calls to resolve multi-step requests. Resolution speed improved by 40%.",
+    "Built a Python pipeline that extracts and validates medical data with Tesseract OCR in under 1.8 seconds per document.",
+    "Developed Python services and middleware to mask personal data in healthcare workflows using Supabase, Azure and AWS."
+  ],
+  "projects": [
+    {
+      "slug": "argus",
+      "name": "Argus",
+      "repo": "A.R.G.U.S",
+      "category": "Assistive technology",
+      "summary": "A voice-controlled browser agent for assistive glasses. It pauses before purchases and deletions so the user stays in control.",
+      "stack": [
+        "TypeScript",
+        "Python",
+        "Chrome MV3",
+        "FastAPI"
+      ],
+      "console": "Approval simulation",
+      "video": "/argus_video.mp4"
+    },
+    {
+      "slug": "sih-rag-assistant",
+      "name": "SIH Assistant",
+      "repo": "sih_chat",
+      "category": "Retrieval & search",
+      "summary": "Search Smart India Hackathon challenges by problem ID or describe a topic in your own words. The assistant grounds its answers in retrieved statements.",
+      "stack": [
+        "Next.js",
+        "Vectra",
+        "Transformers.js",
+        "Groq"
+      ],
+      "console": "ID & keyword search",
+      "live": "https://sihchatbot-kappa.vercel.app/"
+    },
+    {
+      "slug": "nextgen-ats",
+      "name": "NextGen ATS",
+      "repo": "NextGen_ATS",
+      "category": "Applied machine learning",
+      "summary": "A Python matching engine that compares a résumé with a job description and explains skill gaps to both candidates and recruiters.",
+      "stack": [
+        "Python",
+        "ModernBERT",
+        "MiniLM"
+      ]
+    },
+    {
+      "slug": "hpc-scheduler",
+      "name": "Adaptive scheduler",
+      "repo": "HPC_Project",
+      "category": "Parallel computing",
+      "summary": "A C++ benchmark comparing sequential, static, work-stealing and adaptive scheduling across different workloads.",
+      "stack": [
+        "C++17",
+        "Multithreading"
+      ]
+    },
+    {
+      "slug": "edu-filter",
+      "name": "Edu-filter",
+      "repo": "Edu-filter",
+      "category": "Browser extension",
+      "summary": "A Chrome extension that uses video titles and a study goal to filter distracting YouTube recommendations.",
+      "stack": [
+        "JavaScript",
+        "Manifest V3",
+        "LLMs"
+      ],
+      "console": "Provider failover simulation",
+      "video": "/edu-filter_video.mp4"
+    },
+    {
+      "slug": "hr-workflow-designer",
+      "name": "HR Workflow Designer",
+      "repo": "hr-workflow-designer",
+      "category": "Graph algorithms",
+      "summary": "A visual workflow editor that catches cycles, missing connections and misplaced start or end steps before execution.",
+      "stack": [
+        "React Flow",
+        "TypeScript",
+        "Next.js"
+      ],
+      "console": "Cycle detection"
+    },
+    {
+      "slug": "page-pulse",
+      "name": "Page Pulse",
+      "repo": "page_pulse",
+      "category": "Web tooling",
+      "summary": "Inspect a URL for missing metadata, heading structure and images without alternative text.",
+      "stack": [
+        "Next.js",
+        "Jest"
+      ]
+    },
+    {
+      "slug": "neera",
+      "name": "Neera Realm AI",
+      "repo": "Neera_Realm_AI",
+      "category": "Career tools",
+      "summary": "A Telegram assistant that connects résumé parsing and job discovery with a separate Python service.",
+      "stack": [
+        "FastAPI",
+        "LangGraph",
+        "Node.js"
+      ]
+    }
+  ]
+}

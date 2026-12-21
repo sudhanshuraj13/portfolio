@@ -2,10 +2,11 @@
 
 import { useState, useRef, useEffect } from "react";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
+import profile from "@/profile";
 import { useChatStore } from "@/store/useChatStore";
 
 export function ChatBubble() {
-  const { messages, isOpen, isLoading, sessionId, toggle, addMessage, setLoading } =
+  const { messages, isOpen, isLoading, toggle, addMessage, setLoading } =
     useChatStore();
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -25,13 +26,21 @@ export function ChatBubble() {
     addMessage({ role: "user", content: userMessage });
     setLoading(true);
 
+    const project = profile.projects.find(p => userMessage.toLowerCase().includes(p.name.split(" ")[0].toLowerCase()));
+    const fallback = project?.summary ?? (/clinixs|intern|experience/i.test(userMessage)
+      ? profile.experience.join(" ")
+      : /contact|email/i.test(userMessage) ? profile.email
+      : "Sudhanshu works on AI and backend systems with TypeScript, Python and Node.js. Explore Argus, SIH Assistant and NextGen ATS on the Projects page.");
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
+        signal: AbortSignal.timeout(12000),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage, sessionId }),
+        body: JSON.stringify({ message: userMessage, history: messages.slice(-8) }),
       });
 
+      if (!res.ok) throw new Error();
       const data = await res.json();
       addMessage({
         role: "assistant",
@@ -40,7 +49,7 @@ export function ChatBubble() {
     } catch {
       addMessage({
         role: "assistant",
-        content: "Connection error. The backend server may be offline.",
+        content: "Offline profile • " + fallback,
       });
     } finally {
       setLoading(false);
@@ -59,12 +68,12 @@ export function ChatBubble() {
               <span className="text-xs font-semibold text-primary">
                 Sudhanshu Raj
               </span>
-              <span className="text-[10px] font-mono text-dim">
+              <span className="text-xs font-mono text-dim">
                 AI
               </span>
             </div>
             <button
-              onClick={toggle}
+              aria-label="Close assistant" onClick={toggle}
               className="text-dim hover:text-primary transition-colors"
             >
               <X size={14} />
@@ -73,27 +82,27 @@ export function ChatBubble() {
 
           {/* Messages */}
           <div
-            ref={scrollRef}
+            aria-live="polite" ref={scrollRef}
             className="flex-1 overflow-y-auto p-3 space-y-3"
           >
             {messages.length === 0 && (
               <div className="text-center py-8 space-y-2">
                 <div className="text-2xl">👨‍💻</div>
-                <p className="text-xs text-muted">
-                  Hi! Ask me anything about my skills, projects, or experience.
+                <p className="text-sm text-muted">
+                  Ask about Sudhanshu’s projects or experience. AI replies use Groq. Please leave out private details.
                 </p>
                 <div className="flex flex-wrap gap-1.5 justify-center pt-2">
                   {[
-                    "What are your core skills?",
+                    "What are his core skills?",
                     "Tell me about ARGUS",
-                    "What tech stack do you use?",
+                    "What did he build at Clinixs?",
                   ].map((q) => (
                     <button
                       key={q}
                       onClick={() => {
                         setInput(q);
                       }}
-                      className="text-[10px] font-mono px-2 py-1 border border-border rounded text-muted hover:text-terminal-green hover:border-terminal-green/30 transition-colors"
+                      className="text-xs font-mono px-2 py-1 border border-border rounded text-muted hover:text-terminal-green hover:border-terminal-green/30 transition-colors"
                     >
                       {q}
                     </button>
@@ -109,7 +118,7 @@ export function ChatBubble() {
                   }`}
               >
                 <div
-                  className={`max-w-[85%] px-3 py-2 rounded-lg text-xs leading-relaxed ${msg.role === "user"
+                  className={`max-w-[85%] break-words px-3 py-2 rounded-lg text-sm leading-relaxed ${msg.role === "user"
                       ? "bg-terminal-green/15 text-terminal-green border border-terminal-green/20"
                       : "bg-surface-alt text-primary border border-border"
                     }`}
@@ -134,14 +143,14 @@ export function ChatBubble() {
             className="border-t border-border p-2 flex gap-2"
           >
             <input
-              value={input}
+              aria-label="Question" maxLength={1500} value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask me anything..."
+              placeholder="Ask about a project…"
               disabled={isLoading}
-              className="flex-1 bg-base border border-border rounded px-3 py-1.5 text-xs text-primary placeholder-dim font-mono focus:outline-none focus:border-terminal-green/50 transition-colors disabled:opacity-50"
+              className="min-w-0 flex-1 bg-base border border-border rounded px-3 py-1.5 text-xs text-primary placeholder-dim font-mono focus:outline-none focus:border-terminal-green/50 transition-colors disabled:opacity-50"
             />
             <button
-              type="submit"
+              type="submit" aria-label="Send question"
               disabled={isLoading || !input.trim()}
               className="px-3 py-1.5 bg-terminal-green/15 border border-terminal-green/30 rounded text-terminal-green hover:bg-terminal-green/25 transition-colors disabled:opacity-30"
             >
@@ -162,11 +171,11 @@ export function ChatBubble() {
         )}
 
         <MessageCircle
-          size={16}
+          size={19}
           className="text-terminal-green group-hover:scale-110 transition-transform"
         />
-        <span className="text-xs font-mono text-muted group-hover:text-primary transition-colors">
-          {isOpen ? "Close" : "Chat with me!"}
+        <span className="text-xs font-mono text-muted group-hover:text-primary max-[1510px]:sr-only transition-colors">
+          {isOpen ? "Close" : "Ask about my work"}
         </span>
       </button>
     </>
